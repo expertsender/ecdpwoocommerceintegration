@@ -31,6 +31,9 @@ function scortea_get_synchronization_requests( $page = 1, $page_size = 10 ) {
     /** @var \wpdb */
     global $wpdb;
 
+    $page = max( 1, (int) $page );
+    $page_size = max( 1, (int) $page_size );
+
     $table = "{$wpdb->prefix}expertsender_cdp_requests";
 
     $total_pages_query = <<<SQL

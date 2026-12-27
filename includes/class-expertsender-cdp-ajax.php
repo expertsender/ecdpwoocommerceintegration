@@ -26,7 +26,9 @@ class ExpertSender_CDP_Ajax {
             ExpertSender_CDP_Admin::FORM_NEWSLETTER_KEY
         );
         
-        if ( ( $email = $_POST['email'] ?? false ) && ! empty( $consents_data ) ) {
+        $email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : false;
+
+        if ( $email && is_email( $email ) && ! empty( $consents_data ) ) {
             es_cdp_add_or_update_customer(
                 array(
                     'email' => $email,

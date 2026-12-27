@@ -59,12 +59,22 @@ class ExpertSender_CDP_Client_Request
 
         $request_consents = $_POST[ExpertSender_CDP_Inject_Consent::CONSENT_INPUT_KEY] ?? array();
 
+        if ( ! is_array( $request_consents ) ) {
+            $request_consents = array();
+        }
+
         $consents_table_name = $wpdb->prefix . 'expertsender_cdp_consents';
         $query = "SELECT * FROM $consents_table_name WHERE consent_location = %s";
 
         if ( ! in_array( $consent_form, $empty_request_forms ) ) {
-            $consent_ids = implode( ',', array_keys( $request_consents ) );
-            $query .= "AND api_consent_id IN ({$consent_ids})";
+            // The array keys come straight from the request, so only positive integers may reach the query.
+            $consent_ids = array_values( array_filter( array_map( 'absint', array_keys( $request_consents ) ) ) );
+
+            if ( empty( $consent_ids ) ) {
+                return array();
+            }
+
+            $query .= ' AND api_consent_id IN (' . implode( ',', $consent_ids ) . ')';
         }
 
         $consents = $wpdb->get_results(

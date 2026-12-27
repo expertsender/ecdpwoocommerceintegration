@@ -46,6 +46,9 @@ class ExpertSender_CDP_Admin
 
     const PARAMETER_MISSING_API_KEY = 'missing_api_key';
 
+    const NONCE_ACTION = 'expertsender_cdp_admin_form';
+    const NONCE_FIELD = '_expertsender_cdp_nonce';
+
     /**
      * The ID of this plugin.
      *
@@ -303,6 +306,7 @@ class ExpertSender_CDP_Admin
             <h1 class="es-bold"><?php echo esc_html(get_admin_page_title()); ?></h1>
             <form id="expertSenderForm" method="post" action="/wp-admin/admin.php?page=expertsender_cdp-settings">
                 <input type="hidden" name="expertsender_cdp-main-form">
+                <?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false ); ?>
 
                 <?php settings_fields('expertsender_cdp_settings_group'); ?>
                 <?php do_settings_sections('expertsender_cdp-settings'); ?>
@@ -327,7 +331,7 @@ class ExpertSender_CDP_Admin
                     <tr valign="top">
                         <th scope="row"><?= esc_html__( 'Włącz skrypt śledzący ruch', 'expertsender-cdp' ); ?></th>
                         <td>
-                            <input type="checkbox" class="es-input" id="expertsender_cdp_enable_script" name="expertsender_cdp_enable_script" value="1" <?= $checked ?> />
+                            <input type="checkbox" class="es-input" id="expertsender_cdp_enable_script" name="expertsender_cdp_enable_script" value="1" <?= esc_attr( $checked ) ?> />
                         </td>
                     </tr>
 
@@ -367,7 +371,7 @@ class ExpertSender_CDP_Admin
 
                     <tr valign="top">
                         <th scope="row"><?= esc_html__( 'Wysyłaj numer telefonu użytkowników do ExpertSender CDP', 'expertsender-cdp' ); ?></th>
-                        <td><input type="checkbox" class="es-input" id="expertsender_cdp_enable_phone" name="expertsender_cdp_enable_phone" value="1" <?= $phoneChecked ?> /></td>
+                        <td><input type="checkbox" class="es-input" id="expertsender_cdp_enable_phone" name="expertsender_cdp_enable_phone" value="1" <?= esc_attr( $phoneChecked ) ?> /></td>
                     </tr>
 
                     <tr valign="top">
@@ -396,6 +400,10 @@ class ExpertSender_CDP_Admin
 
     public function expertsender_cdp_handle_form_submission() {
         if (isset($_POST['expertsender_cdp-main-form'])) {
+            if ( ! $this->is_form_submission_authorized() ) {
+                return;
+            }
+
             register_setting(
                 'expertsender_cdp_settings_group',
                 self::OPTION_API_KEY
@@ -480,6 +488,7 @@ class ExpertSender_CDP_Admin
             <h1 class="es-bold"><?php echo esc_html( get_admin_page_title() ); ?></h1>
             <form method="post" action="/wp-admin/admin.php?page=expertsender_cdp-settings-datalayer">
                 <input type="hidden" name="expertsender_cdp-datalayer-form">
+                <?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false ); ?>
 
                 <?php settings_fields( 'expertsender_cdp_datalayer_settings_group' ); ?>
                 <table class="form-table es-table">
@@ -491,7 +500,7 @@ class ExpertSender_CDP_Admin
                                    id="<?= self::OPTION_DATALAYER_ENABLED; ?>"
                                    name="<?= self::OPTION_DATALAYER_ENABLED; ?>"
                                    value="1"
-                                   <?= $dlEnabled; ?> />
+                                   <?= esc_attr( $dlEnabled ); ?> />
                         </td>
                         <td>
                             <p><?= esc_html__( 'Włącza wypychanie eventów e-commerce i danych użytkownika do window.dataLayer oraz window._ecdp. Wyłącz jeśli chcesz tymczasowo zatrzymać śledzenie bez deaktywacji wtyczki.', 'expertsender-cdp' ); ?></p>
@@ -505,7 +514,7 @@ class ExpertSender_CDP_Admin
                                    id="<?= self::OPTION_DATALAYER_EVENT_PREFIX; ?>"
                                    name="<?= self::OPTION_DATALAYER_EVENT_PREFIX; ?>"
                                    value="1"
-                                   <?= $dlPrefix; ?> />
+                                   <?= esc_attr( $dlPrefix ); ?> />
                         </td>
                         <td>
                             <p><?= esc_html__( 'Jeśli włączone, nazwy eventów będą poprzedzone prefiksem _ecdp_ (np. _ecdp_view_item, _ecdp_user_data). Włącz jeśli chcesz oddzielić eventy ECDP od istniejącej konfiguracji GA4.', 'expertsender-cdp' ); ?></p>
@@ -519,7 +528,7 @@ class ExpertSender_CDP_Admin
                                    id="<?= self::OPTION_DATALAYER_DEBUG_JS; ?>"
                                    name="<?= self::OPTION_DATALAYER_DEBUG_JS; ?>"
                                    value="1"
-                                   <?= $dlDebugJs; ?> />
+                                   <?= esc_attr( $dlDebugJs ); ?> />
                         </td>
                         <td>
                             <p><?= esc_html__( 'Włącza logowanie eventów i danych dataLayer do konsoli przeglądarki (window.console). Używaj tylko podczas debugowania.', 'expertsender-cdp' ); ?></p>
@@ -536,6 +545,11 @@ class ExpertSender_CDP_Admin
         if ( ! isset( $_POST['expertsender_cdp-datalayer-form'] ) ) {
             return;
         }
+
+        if ( ! $this->is_form_submission_authorized() ) {
+            return;
+        }
+
         register_setting( 'expertsender_cdp_datalayer_settings_group', self::OPTION_DATALAYER_ENABLED );
         register_setting( 'expertsender_cdp_datalayer_settings_group', self::OPTION_DATALAYER_EVENT_PREFIX );
         register_setting( 'expertsender_cdp_datalayer_settings_group', self::OPTION_DATALAYER_DEBUG_JS );
@@ -575,6 +589,7 @@ class ExpertSender_CDP_Admin
             <h1 class="es-bold"><?= esc_html( get_admin_page_title() ); ?></h1>
             <form id="es-field-mappings-form" method="post" action="">
                 <input type="hidden" name="expertsender_cdp-mapping-form">
+                <?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false ); ?>
                 <div id="productMapping" class="mappingSection">
                     <h2><?= esc_html__( 'Mapowania pól produktów', 'expertsender-cdp' ); ?></h2>
 
@@ -694,7 +709,7 @@ class ExpertSender_CDP_Admin
                     </div>
                 </div>
 
-                <input type="hidden" name="idCounter" id="idCounter" value="<?= $last_id ?>">
+                <input type="hidden" name="idCounter" id="idCounter" value="<?= esc_attr( $last_id ) ?>">
 
                 <button class="es-button submit" type="submit"><?= esc_html__( 'Zapisz zmiany', 'expertsender-cdp' ); ?></button>
             </form>
@@ -850,6 +865,10 @@ class ExpertSender_CDP_Admin
      */
     public function expertsender_cdp_mappings_handle_form_submission() {
         if ( isset( $_POST['expertsender_cdp-mapping-form'] ) ) {
+            if ( ! $this->is_form_submission_authorized() ) {
+                return;
+            }
+
             $current_data = es_get_all_field_mappings();
             es_truncate_field_mappings();
             $mappings = $this->get_post_field_mappings();
@@ -1002,6 +1021,7 @@ class ExpertSender_CDP_Admin
             <h1 class="es-bold"><?= esc_html( get_admin_page_title() ); ?></h1>
             <form id="expertSenderConsentsForm" method="post" action="">
                 <input type="hidden" name="expertsender_cdp-consents-form">
+                <?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false ); ?>
                 <div id="consentSection" class="consentSection">
                     <button type="button" class="addPairBtn es-button"><?= esc_html__( 'Dodaj', 'expertsender-cdp' ); ?></button>
 
@@ -1043,7 +1063,7 @@ class ExpertSender_CDP_Admin
                         <?php endforeach; ?>
                     </div>
 
-                    <input type="hidden" name="idCounter" id="idCounter" value="<?= $last_id ?>">
+                    <input type="hidden" name="idCounter" id="idCounter" value="<?= esc_attr( $last_id ) ?>">
 
                     <button class="es-button submit" type="submit"><?= esc_html__( 'Zapisz zmiany', 'expertsender-cdp' ); ?></button>
             </form>
@@ -1194,6 +1214,10 @@ class ExpertSender_CDP_Admin
      */
     public function expertsender_cdp_consents_handle_form_submission() {
         if ( isset( $_POST['expertsender_cdp-consents-form'] ) ) {
+            if ( ! $this->is_form_submission_authorized() ) {
+                return;
+            }
+
             $current_data = es_get_all_consents();
             es_truncate_consents();
 
@@ -1259,6 +1283,7 @@ class ExpertSender_CDP_Admin
             <h1 class="es-bold"><?= esc_html( get_admin_page_title() ); ?></h1>
             <form id="<?= self::FORM_CONSENT_FORMS; ?>" method="post" action="">
                 <input type="hidden" name="<?= self::FORM_CONSENT_FORMS; ?>" />
+                <?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false ); ?>
                 <h3><?= esc_html__( 'Rejestracja', 'expertsender-cdp' ); ?></h3>
                 <div class="es-input-wrap">
                     <label><?= esc_html__( 'Tekst wyświetlany przed zgodami', 'expertsender-cdp' ); ?></label>
@@ -1364,12 +1389,51 @@ class ExpertSender_CDP_Admin
     public function handle_consent_forms_submit()
     {
         if ( isset( $_POST[self::FORM_CONSENT_FORMS] ) ) {
-            foreach ( $_POST as $option => $value ) {
-                if ( self::FORM_CONSENT_FORMS === $option ) {
-                    continue;
-                }
+            if ( ! $this->is_form_submission_authorized() ) {
+                return;
+            }
 
-                update_option( $option, $value );
+            // Only the options of this form may be written. Never iterate over all of $_POST here.
+            $text_options = array(
+                self::OPTION_FORM_REGISTRATION_TEXT_BEFORE,
+                self::OPTION_FORM_CUSTOMER_SETTINGS_TEXT_BEFORE,
+                self::OPTION_FORM_CHECKOUT_TEXT_BEFORE,
+                self::OPTION_FORM_NEWSLETTER_TEXT_BEFORE,
+            );
+            $type_options = array(
+                self::OPTION_FORM_REGISTRATION_TYPE,
+                self::OPTION_FORM_CUSTOMER_SETTINGS_TYPE,
+                self::OPTION_FORM_CHECKOUT_TYPE,
+                self::OPTION_FORM_NEWSLETTER_TYPE,
+            );
+            $message_id_options = array(
+                self::OPTION_FORM_REGISTRATION_MESSAGE_ID,
+                self::OPTION_FORM_CUSTOMER_SETTINGS_MESSAGE_ID,
+                self::OPTION_FORM_CHECKOUT_MESSAGE_ID,
+                self::OPTION_FORM_NEWSLETTER_MESSAGE_ID,
+            );
+            $valid_types = array( self::OPTION_VALUE_SINGLE_OPT_IN, self::OPTION_VALUE_DOUBLE_OPT_IN );
+
+            foreach ( $text_options as $option ) {
+                if ( isset( $_POST[ $option ] ) ) {
+                    update_option( $option, sanitize_text_field( wp_unslash( $_POST[ $option ] ) ) );
+                }
+            }
+
+            foreach ( $type_options as $option ) {
+                if ( isset( $_POST[ $option ] ) ) {
+                    $value = sanitize_text_field( wp_unslash( $_POST[ $option ] ) );
+
+                    if ( in_array( $value, $valid_types, true ) ) {
+                        update_option( $option, $value );
+                    }
+                }
+            }
+
+            foreach ( $message_id_options as $option ) {
+                if ( isset( $_POST[ $option ] ) ) {
+                    update_option( $option, sanitize_text_field( wp_unslash( $_POST[ $option ] ) ) );
+                }
             }
 
             $this->add_admin_success_notice();
@@ -1401,6 +1465,7 @@ class ExpertSender_CDP_Admin
             <h1 class="es-bold"><?= esc_html( get_admin_page_title() ); ?></h1>
             <form id="expertSenderOrderStatusMappingsForm" method="post" action="">
                 <input type="hidden" name="expertsender_cdp-order-status-mapping-form">
+                <?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false ); ?>
                 <div id="orderStatusMapping" class="mappingSection">
                     <button type="button" class="addPairBtn es-button"><?= esc_html__( 'Dodaj', 'expertsender-cdp' ); ?></button>
                     <div class="es-input-pairs-container" data-slug="product">
@@ -1434,7 +1499,7 @@ class ExpertSender_CDP_Admin
                         <?php endforeach; ?>
                     </div>
                 </div>
-                <input type="hidden" name="idCounter" id="idCounter" value="<?= $last_id ?>">
+                <input type="hidden" name="idCounter" id="idCounter" value="<?= esc_attr( $last_id ) ?>">
                 <button class="submit es-button" type="submit"><?= esc_html__( 'Zapisz zmiany', 'expertsender-cdp' ); ?></button>
             </form>
 
@@ -1466,7 +1531,7 @@ class ExpertSender_CDP_Admin
                     <label><?= esc_html__(' Status ECDP', 'expertsender-cdp' ); ?></label>
                     <select>
                         <?php foreach ($ecdpStatuses as $status) {
-                            echo "<option value=\"$status\">$status</option>";
+                            echo '<option value="' . esc_attr( $status ) . '">' . esc_html( $status ) . '</option>';
                         } ?>
                     </select>
                 </div>
@@ -1565,6 +1630,10 @@ class ExpertSender_CDP_Admin
      */
     public function expertsender_cdp_order_status_mapping_handle_form_submission() {
         if ( isset( $_POST[ 'expertsender_cdp-order-status-mapping-form' ] ) ) {
+            if ( ! $this->is_form_submission_authorized() ) {
+                return;
+            }
+
             $current_data = es_get_all_order_status_mappings();
             es_truncate_order_status_mappings();
 
@@ -1677,6 +1746,7 @@ class ExpertSender_CDP_Admin
             <h1 class="es-bold"><?php echo esc_html(get_admin_page_title()); ?></h1>
             <form id="es-synchronize-ordes-form" method="post" action="">
                 <input type="hidden" name="expertsender_cdp-order-synchronize-form">
+                <?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false ); ?>
                 <label for="datefrom"><?= esc_html__( 'Od:', 'expertsender-cdp' ); ?></label>
                 <input type="datetime-local" id="datefrom" name="datefrom"><br><br>
                 <label for="dateto"><?= esc_html__( 'Do:', 'expertsender-cdp' ); ?></label>
@@ -1701,10 +1771,10 @@ class ExpertSender_CDP_Admin
             <div class="es-divider"></div>
             <div class="log-container" id="logContainer">
                 <?php foreach ($failed as $fail) {
-                    echo '<div class=log-message>' .
-                        $fail->id .
+                    echo '<div class="log-message">' .
+                        esc_html( $fail->id ) .
                         ':' .
-                        $fail->response .
+                        esc_html( $fail->response ) .
                         '</div>';
                 } ?>
             </div>
@@ -1733,8 +1803,12 @@ class ExpertSender_CDP_Admin
     public function expertsender_cdp_order_synchronize_submission()
     {
         if ( isset( $_POST[ 'expertsender_cdp-order-synchronize-form' ] ) ) {
-            $start_date = $_POST[ 'datefrom' ];
-            $end_date = $_POST[ 'dateto' ];
+            if ( ! $this->is_form_submission_authorized() ) {
+                return;
+            }
+
+            $start_date = isset( $_POST[ 'datefrom' ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'datefrom' ] ) ) : '';
+            $end_date = isset( $_POST[ 'dateto' ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'dateto' ] ) ) : '';
             $page = 0;
             $sync_id = scortea_get_next_synchronization_id();
 
@@ -1841,6 +1915,33 @@ class ExpertSender_CDP_Admin
                 __( 'Nie masz wystarczających uprawnień do tej strony.', 'expertsender-cdp' )
             );
         }
+    }
+
+    /**
+     * Guards every form handler hooked to admin_init. That hook also fires for
+     * anonymous requests to admin-ajax.php / admin-post.php, so a handler must
+     * never write anything before the caller is verified.
+     *
+     * @return bool True only for a user with manage_options and a valid nonce.
+     */
+    private function is_form_submission_authorized() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return false;
+        }
+
+        $nonce = isset( $_POST[ self::NONCE_FIELD ] )
+            ? sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) )
+            : '';
+
+        if ( ! wp_verify_nonce( $nonce, self::NONCE_ACTION ) ) {
+            $this->add_admin_error_notice(
+                __( 'Formularz wygasł lub jest nieprawidłowy. Odśwież stronę i spróbuj ponownie. Zmiany nie zostały zapisane.', 'expertsender-cdp' )
+            );
+
+            return false;
+        }
+
+        return true;
     }
 
     /**

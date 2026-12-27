@@ -15,13 +15,18 @@ function es_get_mapped_order_status( $status ) {
     }
 
     $table = $wpdb->prefix . 'expertsender_cdp_order_status_mappings';
-    $query = <<<SQL
-        SELECT ecdp_order_status
+    $prefixed_status = 'wc-' . $status;
+    $query = $wpdb->prepare(
+        "SELECT ecdp_order_status
         FROM {$table}
-        WHERE FIND_IN_SET('wc-{$status}' , wp_order_statuses) OR FIND_IN_SET('{$status}' , wp_order_statuses)
-            OR FIND_IN_SET('wc-{$status}' , wp_custom_order_statuses) OR FIND_IN_SET('{$status}' , wp_custom_order_statuses)
-        LIMIT 1
-    SQL;
+        WHERE FIND_IN_SET( %s, wp_order_statuses ) OR FIND_IN_SET( %s, wp_order_statuses )
+            OR FIND_IN_SET( %s, wp_custom_order_statuses ) OR FIND_IN_SET( %s, wp_custom_order_statuses )
+        LIMIT 1",
+        $prefixed_status,
+        $status,
+        $prefixed_status,
+        $status
+    );
 
     $result = $wpdb->get_results( $query, ARRAY_A );
 

@@ -1,7 +1,7 @@
 === ExpertSender CDP ===
 Requires at least: 5.6
 Tested up to: 6.7
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 Requires PHP: 7.4
 WC requires at least: 5.0
 WC tested up to: 9.4
@@ -9,6 +9,9 @@ License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
 == Changelog ==
+
+= 1.0.8 =
+* Security hardening: settings and mapping forms now require administrator permission and a valid form token before saving. Please update as soon as possible.
 
 = 1.0.7 =
 * Fixed orders sent to ECDP being tagged with the last modification date instead of the original order date each time an order was updated (e.g. on a status change).

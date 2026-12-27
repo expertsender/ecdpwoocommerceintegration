@@ -125,10 +125,10 @@ function es_get_field_mappings_by_resource_type( $resource_type ) {
     /** @var \wpdb $wpdb */
     global $wpdb;
 
-    $query = <<<SQL
-        SELECT * FROM {$wpdb->prefix}expertsender_cdp_mappings
-        WHERE resource_type = '{$resource_type}';
-    SQL;
+    $query = $wpdb->prepare(
+        "SELECT * FROM {$wpdb->prefix}expertsender_cdp_mappings WHERE resource_type = %s",
+        $resource_type
+    );
 
     return $wpdb->get_results( $query, ARRAY_A );
 }
